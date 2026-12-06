@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كيف يعمل القلب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm science lesson for a 6th grader: the heart does the talking, words stay short
+   IDEA a real heart on a dark dissection table under a lamp, that you can turn, open and watch work
+   PICTURE a 3D anatomical heart (Z-Anatomy / BodyParts3D) beating, with pulsing gold touch points; inside view cut open with blue and red blood flowing
+   COLOUR blood-dark stage, warm white text, oxygen red, deoxygenated blue, gold for touch points
+   TYPE Tajawal 800 + Tajawal
+   LAYOUT title and two buttons over a full-width 3D stage; popups beside the point, bottom sheet on phones */
+:root{color-scheme:dark;--bg:#140809;--ink:#f7efe9;--mute:#c9b5ae;--line:#3d2421;--red:#ff4d5e;--blue:#5f95ff;--gold:#ffc94a;--card:#fffaf6;--cink:#22110f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+.top{padding:clamp(16px,2.6vw,28px) max(5vw,16px) 10px;max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.1;margin:0;font-weight:800}
+.top p{margin:4px 0 0;color:var(--mute);font-size:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:flex;background:#2c1614;border:1px solid var(--line);border-radius:14px;padding:4px}
+button{font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:transparent;color:var(--mute);cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--cink)}
+.flow{border:1px solid var(--line);background:#2c1614;color:var(--ink)}
+.flow[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.stage{position:relative;height:min(76vh,820px);min-height:420px;background:radial-gradient(ellipse at 50% 42%,#3b1614 0%,#1c0b0b 55%,var(--bg) 85%);overflow:hidden;touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:18px;text-align:center;padding:16px}
+.hs{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border-radius:50%;display:grid;place-items:center;z-index:2;transition:opacity .2s}
+.hs::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--gold);border:3px solid #fff;box-shadow:0 2px 6px #000a}
+.hs::after{content:"";position:absolute;inset:7px;border-radius:50%;border:3px solid var(--gold);animation:ping 1.6s ease-out infinite;pointer-events:none}
+.hs.seen::before{background:#fff;border-color:var(--gold)}
+.hs.cur::before{width:22px;height:22px;background:var(--red)}
+.hs.off{opacity:0;pointer-events:none}
+@keyframes ping{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hs::after{animation:none}}
+.key{position:absolute;bottom:12px;right:max(4vw,12px);display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);pointer-events:none;z-index:1}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px}
+.tip{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#000a;color:var(--ink);font-size:15px;padding:6px 14px;border-radius:99px;pointer-events:none;white-space:nowrap;z-index:1}
+.pop{position:absolute;z-index:5;width:min(300px,80vw);background:var(--card);color:var(--cink);border-radius:16px;padding:16px 18px 16px;box-shadow:0 18px 40px #000b;line-height:1.55}
+.pop h2{margin:0 0 6px;font-size:24px;line-height:1.2;font-weight:800;padding-inline-end:36px}
+.pop p{margin:0;font-size:17px}
+.pop .x{position:absolute;top:6px;left:6px;width:44px;height:44px;padding:0;font-size:26px;line-height:1;color:#7a6560}
+.tag{display:inline-block;font-size:14px;font-weight:700;padding:2px 10px;border-radius:99px;margin:0 0 8px;color:#fff}
+.tag.r{background:#c81e33}
+.tag.b{background:#2459c8}
+.tag:empty{display:none}
+.status{text-align:center;color:var(--mute);font-size:15px;padding:10px 16px}
+.status b{color:var(--gold)}
+footer{border-top:1px solid var(--line);padding:16px max(5vw,16px);font-size:13px;color:var(--mute);text-align:center}
+footer a{color:var(--mute)}
+@media (max-width:600px){
+  .bar,.seg{width:100%}
+  .seg button{flex:1;padding:8px}
+  .flow{width:100%}
+  .stage{height:66vh;min-height:380px}
+  .tip{font-size:13px;white-space:normal;width:90%;text-align:center}
+  .key{font-size:13px}
+  .pop{position:fixed;left:10px!important;right:10px;top:auto!important;bottom:10px;width:auto}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1>كيف يعمل القلب؟</h1>
+    <p>قلّب القلب، كبّره، واضغط على النقاط الذهبية.</p>
+  </div>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="طريقة العرض">
+      <button id="vOut" aria-pressed="true">من الخارج</button>
+      <button id="vIn" aria-pressed="false">ادخل القلب</button>
+    </div>
+    <button class="flow" id="bFlow" aria-pressed="true" hidden>جريان الدم</button>
+  </div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="load" id="load">جاري تحميل القلب…</div>
+  <div class="tip" id="tip">اسحب لتدوير القلب، وكبّر بإصبعين أو بعجلة الفأرة</div>
+  <div id="spots"></div>
+  <div class="key" id="key" hidden>
+    <span><i style="background:var(--blue)"></i>دم فقير بالأكسجين يذهب للرئتين</span>
+    <span><i style="background:var(--red)"></i>دم غني بالأكسجين يذهب للجسم</span>
+  </div>
+  <div class="pop" id="pop" role="dialog" aria-live="polite" hidden>
+    <button class="x" id="pX" aria-label="إغلاق">×</button>
+    <h2 id="pT"></h2>
+    <span class="tag" id="pG"></span>
+    <p id="pB"></p>
+  </div>
+</div>
+<div class="status" id="status"></div>
+
+<footer>النموذج ثلاثي الأبعاد: <a href="https://www.z-anatomy.com/">Z-Anatomy</a> المبني على BodyParts3D © DBCLS، بترخيص <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. اقتُطع القلب من النموذج ولُوّن للدرس. العرض بمكتبة three.js.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const stage=$('stage'),spots=$('spots'),pop=$('pop'),load=$('load');
+if(!window.THREE||!THREE.GLTFLoader){load.textContent='تعذّر تحميل أداة العرض ثلاثي الأبعاد. حدّث الصفحة.';throw new Error('three missing')}
+
+/* parts: id, structures (node name ends with), colour, blood tag, which views */
+const PARTS=[
+  {id:'ra',n:'الأذين الأيمن',g:'b',v:'oi',m:['right_atrium'],c:0x8a2630,t:'يستقبل الدم العائد من الجسم ثم يدفعه إلى البطين الأيمن.'},
+  {id:'la',n:'الأذين الأيسر',g:'r',v:'oi',m:['left_atrium'],c:0x8a2630,t:'يستقبل الدم القادم من الرئتين ثم يدفعه إلى البطين الأيسر.'},
+  {id:'rv',n:'البطين الأيمن',g:'b',v:'oi',m:['right_ventricle'],c:0x962a33,t:'يضخ الدم إلى الرئتين ليأخذ الأكسجين.'},
+  {id:'lv',n:'البطين الأيسر',g:'r',v:'oi',m:['left_ventricle'],c:0x962a33,t:'أقوى حجرة وجداره الأسمك، لأنه يضخ الدم إلى الجسم كله.'},
+  {id:'tv',n:'الصمام ثلاثي الشرفات',g:'b',v:'i',m:['right_atrioventricular_valve'],c:0xe6cdb6,t:'باب بين الأذين الأيمن والبطين الأيمن، يفتح باتجاه واحد فقط.'},
+  {id:'mv',n:'الصمام التاجي',g:'r',v:'i',m:['left_atrioventricular_valve'],c:0xe6cdb6,t:'باب بين الأذين الأيسر والبطين الأيسر. إغلاق الصمامات يصنع صوت «لَب دَب».'},
+  {id:'pvv',n:'الصمام الرئوي',g:'b',v:'i',m:['pulmonary_valve'],c:0xeedcc6,t:'يمنع رجوع الدم من الشريان الرئوي إلى البطين الأيمن.'},
+  {id:'av',n:'الصمام الأبهري',g:'r',v:'i',m:['coronary_leaflet'],c:0xeedcc6,t:'يمنع رجوع الدم من الشريان الأبهر إلى البطين الأيسر.'},
+  {id:'pm',n:'العضلات الحليمية',g:'',v:'i',m:['papillary_muscle'],c:0xa83a44,t:'عضلات صغيرة تشد الصمام بخيوط قوية حتى لا ينقلب.'},
+  {id:'ca',n:'الشرايين التاجية',g:'r',v:'o',m:['coronary_artery','interventricular_artery','circumflex_artery','right_coronary'],c:0xcc1a24,t:'القلب عضلة تحتاج غذاء أيضًا! هذه الشرايين تغذّي عضلة القلب نفسها.'},
+  {id:'ao',n:'الشريان الأبهر',g:'r',v:'oi',m:['ascending_aorta','aortic_arch'],c:0xc0303d,t:'أكبر شريان في الجسم. يحمل الدم من البطين الأيسر إلى الجسم كله.'},
+  {id:'pa',n:'الشريان الرئوي',g:'b',v:'oi',m:['pulmonary_trunk','pulmonary_artery'],c:0x3b4cb0,t:'يحمل الدم من البطين الأيمن إلى الرئتين.'},
+  {id:'pv',n:'الأوردة الرئوية',g:'r',v:'o',m:['pulmonary_vein'],c:0xb02838,t:'تُرجع الدم من الرئتين إلى الأذين الأيسر.'},
+  {id:'svc',n:'الوريد الأجوف العلوي',g:'b',v:'oi',m:['superior_vena_cava'],c:0x2f449c,t:'يُرجع الدم من الرأس والذراعين إلى الأذين الأيمن.'},
+  {id:'ivc',n:'الوريد الأجوف السفلي',g:'b',v:'o',m:['inferior_vena_cava'],c:0x2f449c,t:'يُرجع الدم من الجزء السفلي من الجسم إلى الأذين الأيمن.'}
+];
+const byId=Object.fromEntries(PARTS.map(p=>[p.id,p]));
+const ORDER=['pm','tv','mv','pvv','av','ca','pa','pv','ao','svc','ivc','ra','la','rv','lv'].map(i=>byId[i]);
+const partOf=name=>ORDER.find(p=>p.m.some(k=>name.includes(k)));
+const CUT=.02,THIN=['tv','mv','pvv','av'];
+
+const W=()=>stage.clientWidth,H=()=>stage.clientHeight;
+if(THREE.ColorManagement)THREE.ColorManagement.legacyMode=false;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(W(),H());
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
+renderer.localClippingEnabled=true;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;
+const camera=new THREE.PerspectiveCamera(32,W()/H(),.05,100);
+const key=new THREE.DirectionalLight(0xfff1e6,1.6);key.position.set(-3,4,5);scene.add(key);
+const rim=new THREE.DirectionalLight(0xff9a8a,1.1);rim.position.set(4,1,-4);scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xffe8e0,0x2a0c0c,.5));
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.enablePan=false;controls.rotateSpeed=.8;controls.minDistance=2.2;controls.maxDistance=12;
+
+const clip=new THREE.Plane(new THREE.Vector3(0,0,-1),50);
+const heart=new THREE.Group();scene.add(heart);
+const atria=new THREE.Group(),vent=new THREE.Group();heart.add(atria,vent);
+const meshes=[];const groups={};
+let mode='out',flowOn=true,ready=false,last=null,curPart=null;
+const seen={out:new Set(),in:new Set()};
+
+(async()=>{
+  const res=await fetch('heart.json');if(!res.ok)throw new Error(res.status);
+  const total=+res.headers.get('content-length')||0,rd=res.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
+    load.textContent=total?`جاري تحميل القلب… ${Math.round(got/total*100)}%`:`جاري تحميل القلب… ${(got/1048576).toFixed(1)} م.ب`;}
+  const data=JSON.parse(await new Blob(parts).text());
+  const bin=atob(data.glb),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  new THREE.GLTFLoader().parse(u8.buffer,'',onModel,fail);
+})().catch(fail);
+function fail(e){console.error('heart model',e);load.textContent='تعذّر تحميل نموذج القلب. حدّث الصفحة.'}
+function onModel(gltf){
+  const wallBack=new THREE.MeshStandardMaterial({color:0x5c1219,roughness:.75,side:THREE.BackSide,clippingPlanes:[clip]});
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse(o=>{
+    if(!o.isMesh)return;
+    const put=x=>{o.matrixWorld.decompose(x.position,x.quaternion,x.scale);return x};
+    const p=partOf(o.name);if(!p)return;
+    const mat=new THREE.MeshPhysicalMaterial({color:p.c,roughness:.42,clearcoat:.55,clearcoatRoughness:.35,sheen:.4,sheenColor:new THREE.Color(0xff8a8a),clippingPlanes:[clip]});
+    const m=put(new THREE.Mesh(o.geometry,mat));m.userData.part=p.id;
+    const tgt=['ra','la'].includes(p.id)?atria:['rv','lv','pm','tv','mv','ca'].includes(p.id)?vent:heart;
+    if(THIN.includes(p.id)){mat.side=THREE.DoubleSide;tgt.add(m);meshes.push(m)}
+    else{const back=put(new THREE.Mesh(o.geometry,wallBack));back.userData.part=p.id;tgt.add(m,back);meshes.push(m,back)}
+    (groups[p.id]??=[]).push(m);
+  });
+  /* centre beat pivots on the chambers */
+  const ca=new THREE.Box3().setFromObject(atria).getCenter(new THREE.Vector3());
+  const cv=new THREE.Box3().setFromObject(vent).getCenter(new THREE.Vector3());
+  for(const [g,c] of [[atria,ca],[vent,cv]]){g.children.forEach(m=>m.position.sub(c));g.position.copy(c)}
+  heart.rotation.y=-.25;
+  buildAnchors();buildFlow();
+  load.hidden=true;ready=true;setMode('out',true);
+}
+
+/* anchor points: outside = most frontal vertex, inside = centre of the part */
+const anchors={out:{},in:{}};
+function partPoints(id){
+  const pts=[];heart.updateMatrixWorld(true);
+  for(const m of groups[id]){const a=m.geometry.attributes.position,v=new THREE.Vector3();for(let i=0;i<a.count;i+=3){v.fromBufferAttribute(a,i);pts.push(heart.worldToLocal(m.localToWorld(v.clone())))}}
+  return pts;
+}
+function buildAnchors(){
+  for(const p of PARTS){
+    if(!groups[p.id])continue;
+    const pts=partPoints(p.id);
+    const c=pts.reduce((s,v)=>s.add(v),new THREE.Vector3()).divideScalar(pts.length);
+    if(p.v.includes('o')){
+      const dir=new THREE.Vector3(.15,0,1).normalize().applyAxisAngle(new THREE.Vector3(0,1,0),.25);
+      let best=pts[0],bs=-1e9;for(const v of pts){const s=v.dot(dir)-v.distanceTo(c)*.6;if(s>bs){bs=s;best=v}}
+      anchors.out[p.id]=best;
+    }
+    if(p.v.includes('i')){
+      const w=pts.map(v=>({v,z:heart.localToWorld(v.clone()).z})).filter(o=>o.z<CUT-.03).sort((a,b)=>b.z-a.z);
+      const top=w.slice(0,Math.max(1,Math.ceil(w.length*.15)));
+      anchors.in[p.id]=top.length&&!THIN.includes(p.id)&&p.id!=='pm'?top.reduce((s,o)=>s.add(o.v),new THREE.Vector3()).divideScalar(top.length):c;
+    }
+  }
+}
+
+/* blood flow inside: two curves through part centres */
+const flows=[];
+function ctr(id){const pts=partPoints(id);return pts.reduce((s,v)=>s.add(v),new THREE.Vector3()).divideScalar(pts.length)}
+function top(id,k){const pts=partPoints(id).sort((a,b)=>b.y-a.y);return pts[Math.floor(pts.length*k)]}
+function buildFlow(){
+  const blue=[top('svc',.05),ctr('svc'),ctr('ra'),ctr('tv'),ctr('rv'),ctr('pvv'),ctr('pa'),top('pa',.02)];
+  const red=[ctr('pv'),ctr('la'),ctr('mv'),ctr('lv'),ctr('av'),ctr('ao'),top('ao',.02)];
+  for(const [pts,col] of [[blue,0x4f86ff],[red,0xff3347]]){
+    const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal');
+    const N=46,geo=new THREE.SphereGeometry(.045,10,8);
+    const mat=new THREE.MeshBasicMaterial({color:col,depthTest:false,transparent:true,opacity:.95});
+    const im=new THREE.InstancedMesh(geo,mat,N);im.renderOrder=10;im.frustumCulled=false;heart.add(im);
+    flows.push({curve,im,N,off:Math.random()});
+  }
+}
+
+/* hotspots */
+function drawSpots(){
+  const list=PARTS.filter(p=>anchors[mode][p.id]);
+  spots.innerHTML=list.map(p=>`<button class="hs${seen[mode].has(p.id)?' seen':''}" data-p="${p.id}" aria-label="${p.n}"></button>`).join('');
+  status();
+}
+function status(){
+  const n=Object.keys(anchors[mode]).length,k=seen[mode].size;
+  $('status').innerHTML=k>=n?`<b>أحسنت!</b> اكتشفت كل الأجزاء${mode==='out'?'. اضغط «ادخل القلب» لترى كيف يعمل من الداخل.':'.'}`:`اكتشفت <b>${k}</b> من ${n} أجزاء ${mode==='out'?'من الخارج':'من الداخل'}`;
+}
+const ray=new THREE.Raycaster(),tmp=new THREE.Vector3();
+function placeSpots(){
+  const w=W(),h=H();
+  for(const b of spots.children){
+    const a=anchors[mode][b.dataset.p];if(!a)continue;
+    tmp.copy(a);heart.localToWorld(tmp);
+    const d=tmp.distanceTo(camera.position);
+    const s=tmp.clone().project(camera);
+    let vis=s.z<1&&Math.abs(s.x)<1.02&&Math.abs(s.y)<1.02;
+    if(vis&&mode==='out'){ray.set(camera.position,tmp.clone().sub(camera.position).normalize());const hit=ray.intersectObjects(meshes.filter(m=>m.material.side!==THREE.BackSide),false)[0];vis=!hit||hit.distance>d-.08}
+    b.classList.toggle('off',!vis);
+    b.style.transform=`translate(${(s.x+1)/2*w}px,${(1-s.y)/2*h}px)`;
+    if(b.dataset.p===curPart&&!pop.hidden)placePop((s.x+1)/2*w,(1-s.y)/2*h);
+  }
+}
+function placePop(x,y){
+  if(matchMedia('(max-width:600px)').matches)return;
+  const w=W(),h=H(),cw=pop.offsetWidth,ch=pop.offsetHeight;
+  let left=x+30+cw<=w-8?x+30:x-30-cw;left=Math.max(8,Math.min(w-cw-8,left));
+  pop.style.left=left+'px';pop.style.top=Math.max(8,Math.min(h-ch-8,y-ch/2))+'px';
+}
+function open(id){
+  const p=byId[id];curPart=id;seen[mode].add(id);
+  $('pT').textContent=p.n;$('pB').textContent=p.t;
+  const tag=$('pG');tag.className='tag '+p.g;tag.textContent=p.g==='r'?'دم غني بالأكسجين':p.g==='b'?'دم فقير بالأكسجين':'';
+  pop.hidden=false;
+  for(const b of spots.children){b.classList.toggle('cur',b.dataset.p===id);if(b.dataset.p===id)b.classList.add('seen')}
+  for(const [gid,ms] of Object.entries(groups))for(const m of ms)m.material.emissive.setHex(gid===id?0x7a5200:0);
+  placeSpots();status();
+}
+function close(){
+  pop.hidden=true;curPart=null;
+  for(const b of spots.children)b.classList.remove('cur');
+  for(const ms of Object.values(groups))for(const m of ms)m.material.emissive.setHex(0);
+  if(last){last.focus();last=null}
+}
+spots.addEventListener('click',e=>{const b=e.target.closest('.hs');if(b){last=b;open(b.dataset.p)}});
+$('pX').onclick=close;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)close()});
+
+/* tap a part directly on the model */
+let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];$('tip').hidden=true});
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6||!ready)return;
+  const r=renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera);
+  const hits=ray.intersectObjects(meshes,false).filter(h=>clip.distanceToPoint(h.point)>=0);
+  const id=hits[0]?.object.userData.part;
+  if(id&&(anchors[mode][id]||mode==='out'))open(id);else close();
+});
+
+/* views */
+let tween=null;
+function fly(dist,cut,ms){
+  const from={d:camera.position.distanceTo(controls.target),c:clip.constant,dir:camera.position.clone().sub(controls.target).normalize()};
+  const toDir=new THREE.Vector3(0,.12,1).normalize();
+  tween={t0:performance.now(),ms:matchMedia('(prefers-reduced-motion: reduce)').matches?1:ms,from,dist,cut,toDir};
+}
+function setMode(m,first){
+  mode=m;close();if(!first)$('tip').hidden=true;
+  $('vOut').setAttribute('aria-pressed',m==='out');$('vIn').setAttribute('aria-pressed',m==='in');
+  $('bFlow').hidden=$('key').hidden=m!=='in';
+  const box=new THREE.Box3().setFromObject(heart),r=box.getBoundingSphere(new THREE.Sphere()).radius;
+  const fit=r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*(W()<H()?1.05:.82);
+  if(first){camera.position.set(0,.4,fit);controls.target.set(0,0,0);clip.constant=50}
+  if(m==='in')fly(fit*.88,CUT,1800);else fly(fit,3,1100);
+  drawSpots();
+}
+$('vOut').onclick=()=>ready&&mode!=='out'&&setMode('out');
+$('vIn').onclick=()=>ready&&mode!=='in'&&setMode('in');
+$('bFlow').onclick=()=>{flowOn=!flowOn;$('bFlow').setAttribute('aria-pressed',flowOn)};
+
+new ResizeObserver(()=>{renderer.setSize(W(),H());camera.aspect=W()/H();camera.updateProjectionMatrix()}).observe(stage);
+
+/* loop: beat (atria then ventricles), flow, tween */
+const BPS=72/60,still=matchMedia('(prefers-reduced-motion: reduce)').matches,M=new THREE.Matrix4(),q=new THREE.Quaternion(),V3=new THREE.Vector3();
+const ease=x=>x<.5?4*x*x*x:1-((-2*x+2)**3)/2;
+function frame(now){
+  requestAnimationFrame(frame);
+  if(!ready){renderer.render(scene,camera);return}
+  const t=now/1000,ph=(t*BPS)%1;
+  if(!still){
+    const sa=1-.045*Math.max(0,Math.sin(Math.min(1,ph/.18)*Math.PI));
+    const sv=1-.06*(ph>.16&&ph<.56?Math.sin((ph-.16)/.4*Math.PI):0);
+    atria.scale.setScalar(sa);vent.scale.setScalar(sv);
+  }
+  if(tween){
+    const k=ease(Math.min(1,(now-tween.t0)/tween.ms)),f=tween.from;
+    const dir=f.dir.clone().lerp(tween.toDir,k).normalize();
+    camera.position.copy(controls.target).addScaledVector(dir,f.d+(tween.dist-f.d)*k);
+    clip.constant=f.c+(tween.cut-f.c)*k;
+    if(k>=1){if(tween.cut>2)clip.constant=50;tween=null}
+  }
+  const showFlow=mode==='in'&&flowOn&&!tween;
+  for(const fl of flows){
+    fl.im.visible=showFlow;if(!showFlow)continue;
+    const push=still?0:(ph>.16&&ph<.56?Math.sin((ph-.16)/.4*Math.PI):0);
+    fl.off=(fl.off+.0016+.006*push)%1;
+    for(let i=0;i<fl.N;i++){
+      const u=(i/fl.N+fl.off)%1;fl.curve.getPointAt(u,V3);
+      const s=Math.sin(u*Math.PI)*.4+.7;
+      M.compose(V3,q,new THREE.Vector3(s,s,s));fl.im.setMatrixAt(i,M);
+    }
+    fl.im.instanceMatrix.needsUpdate=true;
+  }
+  controls.update();
+  renderer.render(scene,camera);
+  placeSpots();
+}
+requestAnimationFrame(frame);
+status();
+}
+</script>
+</body>
+</html>
